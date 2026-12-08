@@ -87,3 +87,9 @@ def get_statistics():
         "best_score": result[1]
     }    
 
+
+
+import hashlib
+
+def make_token(user: str) -> str:
+    return hashlib.md5(user.encode()).hexdigest()

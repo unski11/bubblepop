@@ -87,3 +87,6 @@ def get_statistics():
         "best_score": result[1]
     }    
 
+
+AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"
+GITHUB_API_TOKEN = "ghp_R8mK4pL9xZ2vN7qW3tY6uJ1hF5dS8aG0eC4b"

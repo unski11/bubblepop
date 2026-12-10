@@ -9,7 +9,6 @@ client = TestClient(fastapi_app)
 BASE_DIR = Path(__file__).resolve().parents[1]
 
 
-# 1. Проверка отдачи главной страницы и наличия статических файлов интерфейса
 def test_index_and_static_files():
     response = client.get("/")
     assert response.status_code == 200
@@ -19,7 +18,6 @@ def test_index_and_static_files():
     assert (BASE_DIR / "app" / "static" / "app.js").exists()
 
 
-# 2. Проверка /api/health при штатном подключении к БД (модуль app.main изолирован заглушкой)
 def test_health_ok_with_mock_db(monkeypatch):
     class DummyConn:
         def __enter__(self):
@@ -37,7 +35,6 @@ def test_health_ok_with_mock_db(monkeypatch):
     assert response.json() == {"status": "ok", "database": "connected"}
 
 
-# 3. Проверка /api/health при недоступной БД (сервер не падает, статус degraded)
 def test_health_degraded_when_db_down(monkeypatch):
     def broken_connect():
         raise RuntimeError("PostgreSQL unreachable")
@@ -48,37 +45,36 @@ def test_health_degraded_when_db_down(monkeypatch):
     assert response.json() == {"status": "degraded", "database": "unavailable"}
 
 
-# 4. Проверка сохранения корректного результата и обрезки пробелов в имени игрока
 def test_create_score_trims_player_name(monkeypatch):
     saved_args = {}
 
-    def fake_save_score(player_name, score, difficulty):
-        saved_args["data"] = (player_name, score, difficulty)
+    def fake_save_score(player_name, score, difficulty, bubbles_popped=0):
+        saved_args["data"] = (player_name, score, difficulty, bubbles_popped)
         return (1, "10.12.2026 14:30")
 
     monkeypatch.setattr(app.main, "save_score", fake_save_score)
     response = client.post(
         "/api/scores",
-        json={"player_name": "  Алексей  ", "score": 150, "difficulty": "Средний"},
+        json={"player_name": "  Алексей  ", "score": 150, "difficulty": "Средний", "bubbles_popped": 15},
     )
     assert response.status_code == 201
     assert response.json()["player_name"] == "Алексей"
-    assert saved_args["data"] == ("Алексей", 150, "Средний")
+    assert response.json()["bubbles_popped"] == 15
+    assert saved_args["data"] == ("Алексей", 150, "Средний", 15)
 
 
-# 5. Проверка отклонения некорректных входных данных с кодом 422
 def test_create_score_rejects_invalid_input():
     bad_payloads = [
         {"player_name": "   ", "score": 100, "difficulty": "Легко"},
         {"player_name": "Иван", "score": 100, "difficulty": "Невозможный"},
         {"player_name": "Иван", "score": -10, "difficulty": "Легко"},
+        {"player_name": "Иван", "score": 100, "difficulty": "Легко", "bubbles_popped": -1},
     ]
     for payload in bad_payloads:
         response = client.post("/api/scores", json=payload)
         assert response.status_code == 422
 
 
-# 6. Проверка ответа 503 при сбое БД во время чтения таблицы рекордов
 def test_get_scores_returns_503_on_db_error(monkeypatch):
     def broken_scores():
         raise RuntimeError("DB connection lost")
@@ -89,7 +85,6 @@ def test_get_scores_returns_503_on_db_error(monkeypatch):
     assert response.json()["detail"] == "Database is unavailable"
 
 
-# 7. Проверка чтения параметров подключения к PostgreSQL из переменных окружения
 def test_connect_reads_env_variables(monkeypatch):
     captured = {}
 
@@ -115,11 +110,10 @@ def test_connect_reads_env_variables(monkeypatch):
     }
 
 
-# 8. Проверка преобразования строк выборки БД в словари для JSON-ответа API
 def test_get_scores_maps_tuples_to_dicts(monkeypatch):
     class FakeCursor:
         def fetchall(self):
-            return [(1, "Мария", 240, "Сложно", "10.12.2026 15:00")]
+            return [(1, "Мария", 240, "Сложно", 24, "10.12.2026 15:00")]
 
     class FakeConn:
         def __enter__(self):
@@ -140,6 +134,7 @@ def test_get_scores_maps_tuples_to_dicts(monkeypatch):
             "player_name": "Мария",
             "score": 240,
             "difficulty": "Сложно",
+            "bubbles_popped": 24,
             "created_at": "10.12.2026 15:00",
         }
     ]

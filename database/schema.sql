@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS scores (
     player_name TEXT NOT NULL CHECK (char_length(player_name) BETWEEN 1 AND 100),
     score INTEGER NOT NULL CHECK (score >= 0),
     difficulty TEXT NOT NULL CHECK (difficulty IN ('Легко', 'Средний', 'Сложно')),
+    bubbles_popped INTEGER NOT NULL DEFAULT 0 CHECK (bubbles_popped >= 0),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

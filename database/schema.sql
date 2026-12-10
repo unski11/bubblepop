@@ -3,8 +3,16 @@ CREATE TABLE IF NOT EXISTS scores (
     player_name TEXT NOT NULL CHECK (char_length(player_name) BETWEEN 1 AND 100),
     score INTEGER NOT NULL CHECK (score >= 0),
     difficulty TEXT NOT NULL CHECK (difficulty IN ('Легко', 'Средний', 'Сложно')),
+    bubbles_popped INTEGER NOT NULL DEFAULT 0 CHECK (bubbles_popped >= 0),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS achievements (
+    achievement_code TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    min_score INTEGER NOT NULL CHECK (min_score >= 0)
 );
 
 CREATE INDEX IF NOT EXISTS idx_scores_score ON scores(score DESC);
 CREATE INDEX IF NOT EXISTS idx_scores_created_at ON scores(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_scores_difficulty ON scores(difficulty);

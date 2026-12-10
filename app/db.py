@@ -84,3 +84,19 @@ def get_statistics():
         "total_games": row[0],
         "best_score": row[1],
     }
+
+
+def get_achievements():
+    with connect() as conn:
+        rows = conn.execute(
+            """
+            SELECT achievement_code, title, min_score
+            FROM achievements
+            ORDER BY min_score ASC
+            """
+        ).fetchall()
+
+    return [
+        {"achievement_code": r[0], "title": r[1], "min_score": r[2]}
+        for r in rows
+    ]

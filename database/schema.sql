@@ -7,5 +7,12 @@ CREATE TABLE IF NOT EXISTS scores (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS achievements (
+    achievement_code TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    min_score INTEGER NOT NULL CHECK (min_score >= 0)
+);
+
 CREATE INDEX IF NOT EXISTS idx_scores_score ON scores(score DESC);
 CREATE INDEX IF NOT EXISTS idx_scores_created_at ON scores(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_scores_difficulty ON scores(difficulty);

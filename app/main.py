@@ -5,11 +5,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app.db import connect, get_scores, get_statistics, init_db, save_score
+from app.db import connect, get_achievements, get_scores, get_statistics, init_db, save_score
 
 BASE_DIR = Path(__file__).resolve().parent
 
-app = FastAPI(title="Bubble Pop", version="1.1.0")
+app = FastAPI(title="Bubble Pop", version="1.2.0")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
@@ -87,4 +87,13 @@ def scores_stats():
         return get_statistics()
     except Exception as exc:
         print(f"[GET STATS ERROR] {type(exc).__name__}: {exc}")
+        raise HTTPException(status_code=503, detail="Database is unavailable") from exc
+
+
+@app.get("/api/achievements")
+def achievements():
+    try:
+        return get_achievements()
+    except Exception as exc:
+        print(f"[GET ACHIEVEMENTS ERROR] {type(exc).__name__}: {exc}")
         raise HTTPException(status_code=503, detail="Database is unavailable") from exc

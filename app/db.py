@@ -50,7 +50,7 @@ def get_scores(limit: int = 10):
                 difficulty,
                 to_char(created_at::timestamp, 'DD.MM.YYYY HH24:MI')
             FROM scores
-            ORDER BY score DESC, created_at ASC
+            ORDER BY score ASC, created_at ASC
             LIMIT %s
             """,
             (limit,),

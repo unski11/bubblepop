@@ -66,24 +66,19 @@ def get_scores(limit: int = 10):
         }
         for r in rows
     ]
-    
+
+
 def get_statistics():
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        SELECT COUNT(*) AS total_games,
-               COALESCE(MAX(score), 0) AS best_score
-        FROM scores
-    """)
-
-    result = cursor.fetchone()
-
-    cursor.close()
-    conn.close()
+    with connect() as conn:
+        row = conn.execute(
+            """
+            SELECT COUNT(*) AS total_games,
+                   COALESCE(MAX(score), 0) AS best_score
+            FROM scores
+            """
+        ).fetchone()
 
     return {
-        "total_games": result[0],
-        "best_score": result[1]
-    }    
-
+        "total_games": row[0],
+        "best_score": row[1],
+    }

@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app.db import connect, get_scores, init_db, save_score, get_statistics
+from app.db import connect, get_scores, get_statistics, init_db, save_score
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -40,7 +40,6 @@ def health():
             conn.execute("SELECT 1")
         return {"status": "ok", "database": "connected"}
     except Exception as exc:
-        # Keep the API response simple, but log the actual problem in the server console.
         print(f"[DB HEALTH ERROR] {type(exc).__name__}: {exc}")
         return {"status": "degraded", "database": "unavailable"}
 
@@ -66,9 +65,6 @@ def create_score(payload: ScoreIn):
 
     try:
         row = save_score(player_name, payload.score, payload.difficulty)
-
-        # created_at is TEXT in the current PostgreSQL schema,
-        # so return it as a string instead of calling .isoformat().
         created_at = str(row[1]) if row[1] is not None else ""
 
         return {
@@ -81,7 +77,12 @@ def create_score(payload: ScoreIn):
     except Exception as exc:
         print(f"[SAVE SCORE ERROR] {type(exc).__name__}: {exc}")
         raise HTTPException(status_code=503, detail="Database is unavailable") from exc
-        
+
+
 @app.get("/api/scores/stats")
 def scores_stats():
-    return get_statistics()
+    try:
+        return get_statistics()
+    except Exception as exc:
+        print(f"[GET STATS ERROR] {type(exc).__name__}: {exc}")
+        raise HTTPException(status_code=503, detail="Database is unavailable") from exc

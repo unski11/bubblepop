@@ -6,4 +6,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
  && curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz \
     | tar -xz -C /usr/local/bin gitleaks \
  && apt-get purge -y curl && rm -rf /var/lib/apt/lists/*
+RUN python3 -c "import urllib.request; urllib.request.urlretrieve('https://github.com/jarulraj/sqlcheck/releases/download/v1.3/sqlcheck-x86_64.deb', '/tmp/sqlcheck.deb')" \
+ && dpkg -i /tmp/sqlcheck.deb && rm -f /tmp/sqlcheck.deb
 COPY . .
